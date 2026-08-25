@@ -98,11 +98,8 @@ has a stake of −Rs 31,733 until he repays.
 ## Running it
 
 ```bash
-npm install --legacy-peer-deps
+npm install
 ```
-
-`--legacy-peer-deps` is needed because expo-router's web extras pull a slightly
-newer `react-dom` than React itself. It has no effect on the Android build.
 
 ### Expo Go does not work, and cannot be made to
 
@@ -123,7 +120,20 @@ eas build --platform android --profile development   # once
 npm start                                            # then, as usual
 ```
 
-Scan the QR code with the development build rather than with Expo Go.
+Scan the QR code with the development build rather than with Expo Go. Install
+it once and it is only rebuilt when a native dependency changes; ordinary code
+changes just reload.
+
+`expo-dev-client` is already a dependency, so EAS does not have to install it
+mid-build. **Two version pins keep `npm install` working without
+`--legacy-peer-deps`**, and both were arrived at the hard way:
+
+- `@babel/preset-react` is pinned to `^7`. Its 8.x line requires
+  `@babel/core@^8`, and every other Babel package an Expo project pulls in is
+  on 7 — installing "latest" poisons the whole tree, and the first thing to
+  fail afterwards is EAS trying to add `expo-dev-client`.
+- `react-dom` is pinned to exactly React's version, because expo-router's web
+  support otherwise resolves a newer one.
 
 On first run the app asks for a manager login and the committee's terms. There
 is a "Fill with example data" button on that screen for a worked committee — ten

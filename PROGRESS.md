@@ -109,6 +109,24 @@ earlier one is still broken.
 
 Only after 5 and 6 is it safe to set up the real committee.
 
+## Dependency pins that are not cosmetic
+
+Two, and both will look like arbitrary version-fiddling to anybody who has not
+hit them:
+
+- **`@babel/preset-react` must stay on `^7`.** Its 8.x line requires
+  `@babel/core@^8` while everything else in an Expo project is on Babel 7.
+  Installing "latest" makes every subsequent `npm install` fail with ERESOLVE —
+  and the first casualty is EAS installing `expo-dev-client` mid-build, which
+  fails the build with a wall of Babel peer-dependency warnings that name
+  neither the cause nor this file.
+- **`react-dom` must match `react` exactly**, or expo-router's web support
+  resolves a newer one and does the same thing.
+
+With both pinned, plain `npm install` works with no flags. If a future change
+makes `--legacy-peer-deps` necessary again, that is the signal something has
+been unpinned, not a reason to add the flag.
+
 ## Known rough edges
 
 - **Nothing warns before the phone fills up.** A committee of ten writes about a
