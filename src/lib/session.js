@@ -105,13 +105,22 @@ export function useLedger(read, deps = []) {
   const { revision } = useSession();
   const key = JSON.stringify([revision, ...deps]);
 
-  const attempt = () => {
+  /*
+   * `read` is a fresh closure on every render, and it usually closes over local
+   * state -- the projection screen's terms, for one. Keeping the latest in a
+   * ref is what lets the focus handler below stay stable without ever running
+   * last render's query.
+   */
+  const readRef = useRef(read);
+  readRef.current = read;
+
+  const attempt = useCallback(() => {
     try {
-      return { data: read(), error: null, loading: false };
+      return { data: readRef.current(), error: null, loading: false };
     } catch (error) {
       return { data: null, error, loading: false };
     }
-  };
+  }, []);
 
   const [state, setState] = useState(attempt);
   const lastKey = useRef(key);
@@ -127,8 +136,7 @@ export function useLedger(read, deps = []) {
 
   // Coming back to a screen re-reads it. Without this, closing a month on one
   // tab leaves a stale figure sitting on the one behind it.
-  const refresh = useCallback(() => setState(attempt()));
-  useFocusEffect(useCallback(() => { refresh(); }, [key]));
+  useFocusEffect(useCallback(() => { setState(attempt()); }, [attempt]));
 
   return state;
 }

@@ -63,7 +63,7 @@ export default function SettingsScreen() {
 
       <TermsCard settings={settings} readOnly={readOnly} onDone={revise} />
 
-      <BackupCard summary={summary} onDone={revise} />
+      <BackupCard summary={summary} onDone={revise} onRestored={signOut} />
 
       {!readOnly ? <LoginsCard users={users} currentUser={user} onDone={revise} /> : null}
 
@@ -197,7 +197,7 @@ function TermsCard({ settings, readOnly, onDone }) {
  * Android's own uninstall dialog says so. Everything else in this app can be
  * corrected by writing an opposite entry; that one cannot.
  */
-function BackupCard({ summary, onDone }) {
+function BackupCard({ summary, onDone, onRestored }) {
   const [state, setState] = useState(null);
   const [pending, setPending] = useState(false);
   const [candidate, setCandidate] = useState(null);
@@ -232,7 +232,18 @@ function BackupCard({ summary, onDone }) {
       setPending(false);
       setCandidate(null);
       setState(result);
-      if (result.ok) { onDone?.(); router.replace("/login"); }
+
+      /*
+       * Signing out is not politeness, it is correctness. The signed-in user
+       * came from the database that has just been replaced -- his id may name
+       * nobody in the restored one, or worse, somebody else. Everything that
+       * asks "may this person write?" reads that id.
+       */
+      if (result.ok) {
+        onRestored?.();
+        onDone?.();
+        router.replace("/login");
+      }
     }, 0);
   }
 

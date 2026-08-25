@@ -11,10 +11,14 @@ const Screen = () => null;
 export const Stack = Object.assign(passthrough("Stack"), { Screen });
 export const Tabs = Object.assign(passthrough("Tabs"), { Screen });
 
-// `asChild` is expo-router's way of handing its press behaviour to the child;
-// dropped here, since a static render has nothing to press.
-export const Link = ({ children, asChild, href, style, ...rest }) =>
-  React.createElement("a", { href: String(href ?? ""), ...rest }, children);
+/*
+ * `asChild` is expo-router's way of handing its press behaviour to the child;
+ * dropped here, since a static render has nothing to press. So are the React
+ * Native text props a real Link forwards to its Text -- on a DOM element
+ * react-dom only complains about them, and that noise buries real errors.
+ */
+export const Link = ({ children, asChild, href, style, numberOfLines, ...rest }) =>
+  React.createElement("a", { href: String(href ?? "") }, children);
 
 export const Redirect = ({ href }) => React.createElement("span", { "data-redirect": String(href) });
 
