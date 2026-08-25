@@ -98,9 +98,32 @@ has a stake of −Rs 31,733 until he repays.
 ## Running it
 
 ```bash
-npm install
-npm start            # then scan the QR code with Expo Go, or press a
+npm install --legacy-peer-deps
 ```
+
+`--legacy-peer-deps` is needed because expo-router's web extras pull a slightly
+newer `react-dom` than React itself. It has no effect on the Android build.
+
+### Expo Go does not work, and cannot be made to
+
+This project is on Expo SDK 57. Expo Go only runs the SDK versions baked into
+whatever build of it the Play Store gives you — and on an older Android the Play
+Store serves an older Expo Go. On the Android 9 phone this was built for, it
+refuses with *"Project is incompatible with this version of Expo Go"*, and there
+is no update available to fix it.
+
+So the development loop is a **development build**: the same app with the same
+SDK compiled in, which still connects to the dev server with hot reload. It is
+built once and then behaves exactly as Expo Go would.
+
+```bash
+npm i -g eas-cli
+eas login
+eas build --platform android --profile development   # once
+npm start                                            # then, as usual
+```
+
+Scan the QR code with the development build rather than with Expo Go.
 
 On first run the app asks for a manager login and the committee's terms. There
 is a "Fill with example data" button on that screen for a worked committee — ten
@@ -136,12 +159,11 @@ npm run seed:demo    # prints the demo committee's figures, for the README
 
 ## Building an APK for the phone
 
-The app needs a real build; Expo Go is for development. Easiest is EAS, which
-builds in the cloud and needs no Android SDK installed:
+The standalone app, with no dev server attached — this is what Arshad actually
+runs, and the only build in which the backup share and the PDF share behave the
+way they will in his hands.
 
 ```bash
-npm i -g eas-cli
-eas login
 eas build --platform android --profile preview   # or: npm run apk
 ```
 

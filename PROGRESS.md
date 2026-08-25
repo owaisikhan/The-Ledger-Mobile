@@ -75,6 +75,18 @@ In particular:
   stub that emits the same SVG elements react-native-svg produces on the web.
   The real library on Android draws with its own native renderer.
 
+## Expo Go is not an option on Android 9
+
+Confirmed on the target phone: *"Project is incompatible with this version of
+Expo Go. This project requires a newer version."* Expo Go only runs the SDK
+versions compiled into it, and the Play Store serves an older Expo Go to an
+older Android, so there is no update that fixes it.
+
+Everything below therefore needs a real build. `eas build --profile
+development` gives the same hot-reload loop Expo Go would have; `--profile
+preview` gives the standalone APK, and is the only build in which the backup
+share and the PDF share behave the way they will in Arshad's hands.
+
 ## The first hour on a real phone
 
 In this order, because a later step's failures are much harder to read if an
