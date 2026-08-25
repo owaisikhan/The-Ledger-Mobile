@@ -8,3 +8,8 @@ ios/
 .DS_Store
 *.orig.*
 .env*.local
+
+# Dev output: `npm run screenshots` regenerates it.
+screenshots/
+.screen-check/
+.screenshot-build/
